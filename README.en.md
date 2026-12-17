@@ -27,7 +27,9 @@ For a manual installation, back up HA, extract the release source archive and co
 
 ## Behavior and troubleshooting
 
-- Read current and target temperatures. Set 5–45 °C in 0.5 °C increments in manual heat mode. A temperature-only command never turns the thermostat on. Heat mode does not report relay activity.
+- Set 5–45 °C in 0.5 °C increments. Heat mode does not report relay activity.
+- **Turn on heating when setting a temperature** defaults to on for new and existing entries. Review automations that send a setpoint to an off thermostat. A temperature command now enables manual heat first and waits for confirmation before setting the temperature. Updating the integration or changing this setting alone never starts heating.
+- Change this option for each thermostat during setup or in its settings. With it disabled, select manual heat first or specify `hvac_mode: heat` explicitly. Temperature-only requests never override active programs. If the device omits the target while off, the field stays blank. You can still send a value via `climate.set_temperature`.
 - A combined mode and setpoint change happens in two steps. The first can succeed even if the second fails. Check the physical state before retrying. Writes are never automatically replayed.
 - Check **Developer tools → States** for `address_source`. Each connection tries Zeroconf (`mdns`) first, then a direct query to the verified fallback address (`saved_ip`). The full Syncleo ID must match. Only RFC 1918 IPv4 destinations are supported.
 - For missing devices, check power, Wi-Fi and `_syncleo._udp.local.` in the Zeroconf browser. If the address changed and multicast is unavailable, restore discovery or the old DHCP assignment. For a VM, check bridged networking.

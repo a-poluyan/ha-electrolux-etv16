@@ -145,29 +145,32 @@ class DiscoveryAndSetup(unittest.IsolatedAsyncioTestCase):
         with patch.object(discovery, "connect", verify):
             invalid = await flow.async_step_confirm({"secret": "33" * 16})
             self.assertEqual(invalid["errors"], {"secret": "invalid_auth"})
-            saved = await flow.async_step_confirm({"secret": SHARE, "body_color": "black"})
-            self.assertEqual(saved["options"], {"body_color": "black"})
+            saved = await flow.async_step_confirm(
+                {"secret": SHARE, "body_color": "black", "auto_turn_on": False}
+            )
+            self.assertEqual(saved["options"], {"body_color": "black", "auto_turn_on": False})
             self.assertEqual(saved["title"], f"ETV-16 · {MAC.upper()}")
             self.assertEqual(saved["data"], {"token": TOKEN, "service": SERVICE, "host": "192.168.10.2"})
             flow._get_reconfigure_entry = Mock(return_value=NS(unique_id=MAC, data=saved["data"]))
             flow.async_update_reload_and_abort = Mock()
-            self.assertNotIn("body_color", (await flow.async_step_reconfigure())["data_schema"])
+            self.assertEqual(list((await flow.async_step_reconfigure())["data_schema"]), ["secret"])
             await flow.async_step_reconfigure({"secret": TOKEN})
             flow.async_update_reload_and_abort.assert_called_once()
             self.assertNotIn("options", flow.async_update_reload_and_abort.call_args.kwargs)
 
-    async def test_color_during_setup_and_options(self):
+    async def test_per_device_setup_and_options(self):
         flow = config_flow.ElectroluxFlow()
         await flow.async_set_unique_id(MAC)
         for form in (await flow.async_step_confirm(), await flow.async_step_link()):
             self.assertEqual(form["data_schema"]["body_color"]["options"], ["white", "black"])
+            self.assertIs(form["data_schema"]["auto_turn_on"], bool)
         entry = NS(options={"body_color": "black"})
         options = flow.async_get_options_flow(entry)
         options.config_entry = entry
         options.async_show_form = options.async_create_entry = lambda **kwargs: kwargs
-        self.assertEqual(list((await options.async_step_init())["data_schema"]), ["body_color"])
-        self.assertEqual((await options.async_step_init({"body_color": "white"}))["data"],
-                         {"body_color": "white"})
+        self.assertIs((await options.async_step_init())["data_schema"]["auto_turn_on"], bool)
+        changed = await options.async_step_init({"auto_turn_on": False})
+        self.assertEqual(changed["data"], {"body_color": "black", "auto_turn_on": False})
 
     async def test_manual_lookup_only_selects_one_matching_device(self):
         @asynccontextmanager
@@ -204,7 +207,7 @@ class DiscoveryAndSetup(unittest.IsolatedAsyncioTestCase):
                 configured = await flow.async_step_link({"secret": SHARE})
                 verify.return_value.__aenter__.assert_awaited_once()
             self.assertEqual(configured["data"], {"token": TOKEN, "service": SERVICE, "host": "192.168.10.2"})
-            self.assertEqual(configured["options"], {"body_color": "white"})
+            self.assertEqual(configured["options"], {"body_color": "white", "auto_turn_on": True})
 
     async def test_mdns_before_saved_ip_and_recovery(self):
         saved = "192.168.10.9"
@@ -365,14 +368,28 @@ class ClimateAdapter(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn(TOKEN, str(device._attr_extra_state_attributes))
         device._client.set = AsyncMock()
         await device.async_set_temperature(temperature=26)
-        device._client.set.assert_awaited_once_with(heat=None, target=26)
+        device._client.set.assert_awaited_once_with(heat=None, target=26, auto_turn_on=True)
         self.assertEqual(device._attr_target_temperature, 25.5)
         await device.async_turn_off()
-        device._client.set.assert_awaited_with(heat=False, target=None)
+        device._client.set.assert_awaited_with(heat=False, target=None, auto_turn_on=True)
         await device.async_turn_on()
-        device._client.set.assert_awaited_with(heat=True, target=None)
+        device._client.set.assert_awaited_with(heat=True, target=None, auto_turn_on=True)
         device._update(None)
         self.assertFalse(device._attr_available)
+
+    async def test_auto_turn_on_is_per_device_and_never_restores_a_target(self):
+        other = climate.FloorThermostat(NS(**{**vars(self.entry), "unique_id": "other"}), object())
+        self.entry.options = {"auto_turn_on": False}
+        for device, enabled in ((self.entity, False), (other, True)):
+            device._client.set = AsyncMock()
+            device._client.endpoint = self.entity._client.endpoint
+            device._update(protocol.State(7, 25.5, 25.1, 0))
+            device._update(None)
+            device._update(protocol.State(0, None, 25.1, 0))
+            self.assertIsNone(device._attr_target_temperature)
+            device._client.set.assert_not_called()
+            await device.async_set_temperature(temperature=24)
+            device._client.set.assert_awaited_once_with(heat=None, target=24, auto_turn_on=enabled)
 
     async def test_unavailable_fails_without_waiting(self):
         with self.assertRaisesRegex(HAError, "invalid_mode"):

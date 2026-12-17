@@ -201,6 +201,46 @@ class LocalUDP(unittest.IsolatedAsyncioTestCase):
         await self.device.set(heat=True, target=24)
         self.assertEqual(self.peer.writes, [b"\x01\x00", b"\x01\x07", b"\x02\x18\x00"])
 
+    async def test_auto_turn_on_with_no_reported_target(self):
+        self.peer.snapshot[1] = b"\x00"
+        del self.peer.snapshot[2]
+        self.device._link.stop()
+        await self.until(lambda: self.states[-1] and self.states[-1].mode == 0)
+        self.assertIsNone(self.states[-1].target)
+        with self.assertRaises(ValueError):
+            await self.device.set(target=25.3, auto_turn_on=True)
+        with self.assertRaises(ValueError):
+            await self.device.set(heat=False, target=25, auto_turn_on=True)
+        with self.assertRaises(protocol.SyncleoError):
+            await self.device.set(target=25, auto_turn_on=False)
+        self.assertFalse(self.peer.writes)
+        await self.device.set(target=23.5, auto_turn_on=True)
+        await self.device.set(target=24, auto_turn_on=True)
+        self.assertEqual(self.peer.writes, [b"\x01\x07", b"\x02\x17\x32", b"\x02\x18\x00"])
+        self.assertEqual(self.states[-1].target, 24)
+
+    async def test_auto_turn_on_waits_for_confirmed_mode_and_never_replays(self):
+        await self.device.set(heat=False)
+        self.peer.ignored = True
+        with patch.object(client, "COMMAND_TIMEOUT", .15):
+            with self.assertRaises(protocol.SyncleoError):
+                await self.device.set(target=24, auto_turn_on=True)
+        await self.until(lambda: self.peer.sessions == 2 and self.states[-1] is not None)
+        self.assertEqual(self.states[-1].mode, protocol.OFF)
+        self.assertEqual(self.peer.writes, [b"\x01\x00", b"\x01\x07"])
+
+    async def test_auto_turn_on_preserves_program_and_respects_errors(self):
+        self.peer.emit(b"\x01\x03")
+        await self.until(lambda: self.states[-1].mode == 3)
+        with self.assertRaises(protocol.SyncleoError):
+            await self.device.set(target=24, auto_turn_on=True)
+        self.peer.emit(b"\x01\x00")
+        self.peer.emit(b"\x07\x03")
+        await self.until(lambda: self.states[-1].error == 3)
+        with self.assertRaises(protocol.SyncleoError):
+            await self.device.set(target=24, auto_turn_on=True)
+        self.assertFalse(self.peer.writes)
+
     async def test_incoming_changes_and_duplicate_packet(self):
         stale = self.peer.emit(b"\x02\x19\x00")
         self.peer.emit(b"\x02\x1a\x00")

@@ -10,18 +10,26 @@
       },
       "link": {
         "title": "Connect a thermostat",
-        "description": "1. In **Hommyn**, open the thermostat for this room → **Access control → Share** and copy the link.\n2. Paste the **entire link**. Home Assistant reads the ID and extracts the token after `token=`. A token alone cannot identify the device.\n3. Choose the housing color and select Submit. Assign a room after setup.\n\nKeep the link private. It grants access to the thermostat.",
+        "description": "1. In **Hommyn**, open the thermostat for this room → **Access control → Share** and copy the link.\n2. Paste the **entire link**. Home Assistant reads the ID and extracts the token after `token=`. A token alone cannot identify the device.\n3. Choose the housing color, review the automatic heating setting and select Submit. Assign a room after setup.\n\nKeep the link private. It grants access to the thermostat.",
         "data": {
           "secret": "Hommyn share link",
-          "body_color": "Housing color"
+          "body_color": "Housing color",
+          "auto_turn_on": "Turn on heating when setting a temperature"
+        },
+        "data_description": {
+          "auto_turn_on": "If the thermostat is off, a temperature command from a card or automation turns on manual heating and sets the temperature. Active programs keep their mode."
         }
       },
       "confirm": {
         "title": "ETV-16 · {device_id}",
-        "description": "1. In **Hommyn**, open the thermostat for this room → **Access control → Share** and copy the link.\n2. Match ID **`{device_id}`** with the 12 characters after `/rusclimate/67/` in the link.\n3. Paste the **entire link** to extract the token automatically. You may also paste just the token, the 32 characters after `token=` up to `&` or the end of the link.\n4. Choose the housing color and select Submit. Assign a room after setup.\n\nKeep the link and token private.",
+        "description": "1. In **Hommyn**, open the thermostat for this room → **Access control → Share** and copy the link.\n2. Match ID **`{device_id}`** with the 12 characters after `/rusclimate/67/` in the link.\n3. Paste the **entire link** to extract the token automatically. You may also paste just the token, the 32 characters after `token=` up to `&` or the end of the link.\n4. Choose the housing color, review the automatic heating setting and select Submit. Assign a room after setup.\n\nKeep the link and token private.",
         "data": {
           "secret": "Hommyn share link or token",
-          "body_color": "Housing color"
+          "body_color": "Housing color",
+          "auto_turn_on": "Turn on heating when setting a temperature"
+        },
+        "data_description": {
+          "auto_turn_on": "If the thermostat is off, a temperature command from a card or automation turns on manual heating and sets the temperature. Active programs keep their mode."
         }
       },
       "reconfigure": {
@@ -49,9 +57,15 @@
   "options": {
     "step": {
       "init": {
-        "title": "ETV-16 appearance",
-        "description": "This changes the thermostat picture on cards that display entity pictures. The shared integration icon stays white.",
-        "data": {"body_color": "Housing color"}
+        "title": "ETV-16 settings",
+        "description": "The housing color appears on cards that show entity pictures. The shared integration icon stays white.",
+        "data": {
+          "body_color": "Housing color",
+          "auto_turn_on": "Turn on heating when setting a temperature"
+        },
+        "data_description": {
+          "auto_turn_on": "If the thermostat is off, a temperature command from a card or automation turns on manual heating and sets the temperature. Active programs keep their mode."
+        }
       }
     }
   },

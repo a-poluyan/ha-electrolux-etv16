@@ -172,8 +172,10 @@ class Thermostat:
             raise SyncleoError from exc
         raise SyncleoError
 
-    async def set(self, *, heat: bool | None = None, target: float | None = None) -> None:
-        """Only explicit heat=True may switch a thermostat into manual mode."""
+    async def set(
+        self, *, heat: bool | None = None, target: float | None = None, auto_turn_on: bool = False
+    ) -> None:
+        """Only switch from off automatically, preserving active programs."""
         encoded = encode_target(target) if target is not None else None
         if heat is False and encoded is not None:
             raise ValueError("Cannot set temperature and turn off together")
@@ -181,6 +183,8 @@ class Thermostat:
         async with self._lock:
             if link is None or self._link is not link:
                 raise SyncleoError
+            if heat is None and encoded is not None and auto_turn_on and link.state.mode == OFF:
+                heat = True
             if heat is not None:
                 await self._command(link, MODE, bytes([MANUAL if heat else OFF]))
             if encoded is not None:

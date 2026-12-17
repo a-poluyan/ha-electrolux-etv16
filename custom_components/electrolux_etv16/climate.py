@@ -12,7 +12,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from .client import Thermostat
-from .const import BODY_COLOR, DEFAULT_COLOR, DOMAIN, PICTURES
+from .const import AUTO_TURN_ON, BODY_COLOR, DEFAULT_AUTO_TURN_ON, DEFAULT_COLOR, DOMAIN, PICTURES
 from .discovery import session
 from .protocol import MAX_TEMP, MIN_TEMP, OFF, State, SyncleoError
 
@@ -108,7 +108,9 @@ class FloorThermostat(ClimateEntity):
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="invalid_mode")
         try:
             await self._client.set(
-                heat=None if mode is None else mode == HVACMode.HEAT, target=temperature
+                heat=None if mode is None else mode == HVACMode.HEAT,
+                target=temperature,
+                auto_turn_on=self._entry.options.get(AUTO_TURN_ON, DEFAULT_AUTO_TURN_ON),
             )
         except ValueError as exc:
             raise ServiceValidationError(

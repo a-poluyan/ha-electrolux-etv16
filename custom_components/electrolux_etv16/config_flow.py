@@ -9,7 +9,7 @@ from homeassistant.helpers.selector import (
     SelectSelector, SelectSelectorConfig, TextSelector, TextSelectorConfig, TextSelectorType,
 )
 
-from .const import BODY_COLOR, DEFAULT_COLOR, DOMAIN, PICTURES
+from .const import AUTO_TURN_ON, BODY_COLOR, DEFAULT_AUTO_TURN_ON, DEFAULT_COLOR, DOMAIN, PICTURES
 from .discovery import credentials, direct, find_service, identity, session
 from .protocol import Rejected, SyncleoError
 
@@ -18,10 +18,11 @@ SECRET = {
 }
 
 
-def _color_field(options):
+def _option_fields(options):
     return {
         vol.Required(BODY_COLOR, default=options.get(BODY_COLOR, DEFAULT_COLOR)):
-            SelectSelector(SelectSelectorConfig(options=list(PICTURES), translation_key=BODY_COLOR))
+            SelectSelector(SelectSelectorConfig(options=list(PICTURES), translation_key=BODY_COLOR)),
+        vol.Required(AUTO_TURN_ON, default=options.get(AUTO_TURN_ON, DEFAULT_AUTO_TURN_ON)): bool,
     }
 
 
@@ -30,7 +31,7 @@ class ThermostatOptions(config_entries.OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(title="", data={**self.config_entry.options, **user_input})
         return self.async_show_form(
-            step_id="init", data_schema=vol.Schema(_color_field(self.config_entry.options))
+            step_id="init", data_schema=vol.Schema(_option_fields(self.config_entry.options))
         )
 
 
@@ -123,12 +124,15 @@ class ElectroluxFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     return self.async_create_entry(
                         title=f"ETV-16 · {mac.upper()}",
                         data=data,
-                        options={BODY_COLOR: user_input.get(BODY_COLOR, DEFAULT_COLOR)},
+                        options={
+                            BODY_COLOR: user_input.get(BODY_COLOR, DEFAULT_COLOR),
+                            AUTO_TURN_ON: user_input.get(AUTO_TURN_ON, DEFAULT_AUTO_TURN_ON),
+                        },
                     )
         return self.async_show_form(
             step_id=step,
             data_schema=vol.Schema(
-                SECRET if step == "reconfigure" else {**SECRET, **_color_field(user_input or {})}
+                SECRET if step == "reconfigure" else {**SECRET, **_option_fields(user_input or {})}
             ),
             errors=errors,
             description_placeholders={"device_id": (self.unique_id or "").upper()},
