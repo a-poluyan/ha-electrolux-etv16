@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+*.zip
+.storage/
+secrets.yaml
+configuration.yaml
+*.log
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

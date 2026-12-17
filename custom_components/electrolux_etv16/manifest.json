@@ -1,0 +1,24 @@
+{
+  "domain": "electrolux_etv16",
+  "name": "Electrolux ETV-16 Local",
+  "codeowners": ["@a-poluyan"],
+  "config_flow": true,
+  "dependencies": [
+    "http",
+    "zeroconf"
+  ],
+  "documentation": "https://github.com/a-poluyan/ha-electrolux-etv16",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/a-poluyan/ha-electrolux-etv16/issues",
+  "requirements": [],
+  "version": "0.4.0",
+  "zeroconf": [
+    {
+      "type": "_syncleo._udp.local.",
+      "properties": {
+        "devtype": "67"
+      }
+    }
+  ]
+}

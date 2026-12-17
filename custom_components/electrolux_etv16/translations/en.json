@@ -1,0 +1,72 @@
+{
+  "title": "Electrolux ETV-16 Local",
+  "config": {
+    "flow_title": "ETV-16 · {device_id}",
+    "step": {
+      "user": {
+        "title": "Find a thermostat",
+        "description": "**Usually you can skip the IP address.** Leave this field blank and select Submit. You will need a Hommyn share link next.\n\n**Get the link:** in Hommyn, open the thermostat → Access control → Share and copy the link.\n\nIf discovery by link already failed, enter the thermostat's IPv4 address from your router's client list, for example `192.168.1.25`.",
+        "data": {"host": "Thermostat IPv4 address (optional)"}
+      },
+      "link": {
+        "title": "Connect a thermostat",
+        "description": "1. In **Hommyn**, open the thermostat for this room → **Access control → Share** and copy the link.\n2. Paste the **entire link**. Home Assistant reads the ID and extracts the token after `token=`. A token alone cannot identify the device.\n3. Choose the housing color and select Submit. Assign a room after setup.\n\nKeep the link private. It grants access to the thermostat.",
+        "data": {
+          "secret": "Hommyn share link",
+          "body_color": "Housing color"
+        }
+      },
+      "confirm": {
+        "title": "ETV-16 · {device_id}",
+        "description": "1. In **Hommyn**, open the thermostat for this room → **Access control → Share** and copy the link.\n2. Match ID **`{device_id}`** with the 12 characters after `/rusclimate/67/` in the link.\n3. Paste the **entire link** to extract the token automatically. You may also paste just the token, the 32 characters after `token=` up to `&` or the end of the link.\n4. Choose the housing color and select Submit. Assign a room after setup.\n\nKeep the link and token private.",
+        "data": {
+          "secret": "Hommyn share link or token",
+          "body_color": "Housing color"
+        }
+      },
+      "reconfigure": {
+        "title": "Update token for ETV-16 · {device_id}",
+        "description": "In **Hommyn**, open this thermostat → **Access control → Share** and copy a new link. Verify the ID `{device_id}` after `/rusclimate/67/`.\n\nPaste the entire link or the 32 characters after `token=` up to `&` or the end of the link. Select Submit. The old token is replaced only after a successful connection.",
+        "data": {
+          "secret": "New Hommyn share link or token"
+        }
+      }
+    },
+    "error": {
+      "invalid_share": "Copy the full link from Access control → Share in Hommyn. If an ID appears in the title, check that it matches the one in the link.",
+      "invalid_auth": "Token rejected. In Hommyn, open Access control → Share, get a new link and paste the entire link.",
+      "cannot_find_ip": "No ETV-16 at this address. Check the thermostat IPv4 address on the router and the Wi-Fi connection. Leave the field blank for discovery by link.",
+      "not_found": "Discovery could not find this device. Check Wi-Fi, restart Add device and enter the thermostat IPv4 address from the router's client list in the first step.",
+      "cannot_connect": "Could not read the thermostat state. Check power, Wi-Fi and connectivity from Home Assistant. Retry with this device's link."
+    },
+    "abort": {
+      "already_configured": "This device is already configured.",
+      "already_in_progress": "Setup is already in progress.",
+      "unsupported": "Unsupported device.",
+      "reconfigure_successful": "The token was verified and updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "ETV-16 appearance",
+        "description": "This changes the thermostat picture on cards that display entity pictures. The shared integration icon stays white.",
+        "data": {"body_color": "Housing color"}
+      }
+    }
+  },
+  "selector": {
+    "body_color": {"options": {"white": "White", "black": "Black"}}
+  },
+  "exceptions": {
+    "invalid_mode": {
+      "message": "Choose heat or off."
+    },
+    "invalid_target": {
+      "message": "Use 5 to 45 °C in 0.5 °C steps. Do not combine off with a temperature."
+    },
+    "unconfirmed": {
+      "message": "Change not confirmed. Check connectivity and the device error code. Temperature changes require manual mode."
+    }
+  }
+}
