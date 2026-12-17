@@ -1,6 +1,7 @@
 {
   "domain": "electrolux_etv16",
   "name": "Electrolux ETV-16 Local",
+  "categories": ["climate.thermostats_heating"],
   "codeowners": ["@a-poluyan"],
   "config_flow": true,
   "dependencies": [

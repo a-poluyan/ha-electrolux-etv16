@@ -3,6 +3,7 @@
 import asyncio
 from contextlib import asynccontextmanager
 import json
+import struct
 import sys
 from types import SimpleNamespace as NS
 import unittest
@@ -65,6 +66,7 @@ stubs = {
                               Platform=NS(CLIMATE="climate")),
     "homeassistant.core": NS(callback=lambda f: f, HomeAssistant=object),
     "homeassistant.exceptions": NS(HomeAssistantError=HAError, ServiceValidationError=HAError),
+    "homeassistant.helpers": NS(config_validation=NS(config_entry_only_config_schema=Mock())),
     "homeassistant.helpers.device_registry": NS(DeviceInfo=dict),
     "homeassistant.helpers.selector": NS(
         TextSelector=dict, TextSelectorConfig=dict, TextSelectorType=NS(PASSWORD="password"),
@@ -337,12 +339,6 @@ class ClimateAdapter(unittest.IsolatedAsyncioTestCase):
         images = [Path(p).read_bytes() for p in paths.values()]
         self.assertTrue(all(i.startswith(b"\x89PNG") for i in images))
         self.assertNotEqual(*images)
-        for scale in ("", "@2x"):
-            for kind in ("icon", "logo"):
-                name = f"{kind}{scale}.png"
-                light = (COMPONENT / "brand" / name).read_bytes()
-                dark = (COMPONENT / "brand" / ("dark_" + name)).read_bytes()
-                self.assertEqual(light == dark, kind == "icon")
 
     async def test_persist_new_address_only_on_verified_state(self):
         device = self.entity
@@ -397,6 +393,22 @@ class ClimateAdapter(unittest.IsolatedAsyncioTestCase):
 
 
 class Packaging(unittest.TestCase):
+    def test_brand_images(self):
+        def dimensions(png):
+            return struct.unpack_from(">II", png, 16)  # PNG IHDR width and height
+
+        brand = COMPONENT / "brand"
+        for suffix, scale in (("", 1), ("@2x", 2)):
+            icon = (brand / f"icon{suffix}.png").read_bytes()
+            self.assertEqual(dimensions(icon), (256 * scale,) * 2)
+            self.assertFalse((brand / f"dark_icon{suffix}.png").exists())
+            light = (brand / f"logo{suffix}.png").read_bytes()
+            dark = (brand / f"dark_logo{suffix}.png").read_bytes()
+            self.assertNotEqual(light, dark)
+            self.assertEqual(dimensions(light), dimensions(dark))
+            short_side = min(dimensions(light))
+            self.assertTrue(128 * scale <= short_side <= 256 * scale)
+
     def test_translations_match(self):
         def keys(node):
             return {k: keys(v) for k, v in node.items()} if isinstance(node, dict) else None
