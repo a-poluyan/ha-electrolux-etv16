@@ -6,7 +6,7 @@
 
 Control Wi-Fi floor thermostats from Home Assistant over your LAN. Each device has its own `climate` entity. Get a share link from Hommyn during setup. Routine operation uses local UDP and requires no cloud connection.
 
-**Compatibility.** Electrolux Thermotronic ETV-16, RusClimate type 67, Syncleo v2. Reading device state and adjusting the setpoint were verified with the pilot on firmware 1.56. Version 0.4.0 is a public release candidate targeting Home Assistant Core 2026.7.3 or later. Other models are unverified.
+**Compatibility.** Electrolux Thermotronic ETV-16, RusClimate type 67, Syncleo v2. Reading device state and adjusting the setpoint were verified with the pilot on firmware 1.56. Version 0.4.0 requires Home Assistant Core 2026.7.3 or later. Other models are unverified.
 
 > Using the private 0.3.0 pilot? Read [Migration](#migration) before installing.
 

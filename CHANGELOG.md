@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.4.0 — Unreleased
+## 0.4.0 — 2026-12-17
 
-First public candidate for Electrolux Thermotronic ETV-16 thermostats.
+First public release for Electrolux Thermotronic ETV-16 thermostats.
 
 - New domain `electrolux_etv16`. Earlier private installations require a separate migration.
 - Local Syncleo v2 control with Zeroconf discovery and a verified last-known IPv4 fallback.
