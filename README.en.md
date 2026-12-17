@@ -6,7 +6,7 @@
 
 Control Wi-Fi floor thermostats from Home Assistant over your LAN. Each device has its own `climate` entity. Get a share link from Hommyn during setup. Routine operation uses local UDP and requires no cloud connection.
 
-**Compatibility.** Electrolux Thermotronic ETV-16, RusClimate type 67, Syncleo v2. Reading device state and adjusting the setpoint were verified with the pilot on firmware 1.56. Version 0.4.0 requires Home Assistant Core 2026.7.3 or later. Other models are unverified.
+**Compatibility.** Electrolux Thermotronic ETV-16, RusClimate type 67, Syncleo v2. Reading device state and adjusting the setpoint were verified with the pilot on firmware 1.56. The integration requires Home Assistant Core 2026.7.3 or later. Other models are unverified.
 
 > Using the private 0.3.0 pilot? Read [Migration](#migration) before installing.
 
@@ -28,7 +28,7 @@ For a manual installation, back up HA, extract the release source archive and co
 ## Behavior and troubleshooting
 
 - Set 5–45 °C in 0.5 °C increments. Heat mode does not report relay activity.
-- **Turn on heating when setting a temperature** defaults to on for new and existing entries. Review automations that send a setpoint to an off thermostat. A temperature command now enables manual heat first and waits for confirmation before setting the temperature. Updating the integration or changing this setting alone never starts heating.
+- **Automatically turn on floor heating when the target temperature changes** defaults to on for new and existing entries. Review automations that send a setpoint to an off thermostat. A temperature command now enables manual heat first and waits for confirmation before setting the temperature. Updating the integration or changing this setting alone never starts heating.
 - Change this option for each thermostat during setup or in its settings. With it disabled, select manual heat first or specify `hvac_mode: heat` explicitly. Temperature-only requests never override active programs. If the device omits the target while off, the field stays blank. You can still send a value via `climate.set_temperature`.
 - A combined mode and setpoint change happens in two steps. The first can succeed even if the second fails. Check the physical state before retrying. Writes are never automatically replayed.
 - Check **Developer tools → States** for `address_source`. Each connection tries Zeroconf (`mdns`) first, then a direct query to the verified fallback address (`saved_ip`). The full Syncleo ID must match. Only RFC 1918 IPv4 destinations are supported.

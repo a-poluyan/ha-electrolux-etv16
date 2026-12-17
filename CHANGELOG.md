@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — 2026-12-17
+
+- Clarified in English and Russian when changing the target temperature turns on floor heating, including changes made by automations. Thermostat behavior and saved settings are unchanged.
+
 ## 0.4.0 — 2026-12-17
 
 First public release for Electrolux Thermotronic ETV-16 thermostats.

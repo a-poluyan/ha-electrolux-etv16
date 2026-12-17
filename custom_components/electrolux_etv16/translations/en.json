@@ -14,10 +14,10 @@
         "data": {
           "secret": "Hommyn share link",
           "body_color": "Housing color",
-          "auto_turn_on": "Turn on heating when setting a temperature"
+          "auto_turn_on": "Automatically turn on floor heating when the target temperature changes"
         },
         "data_description": {
-          "auto_turn_on": "If the thermostat is off, a temperature command from a card or automation turns on manual heating and sets the temperature. Active programs keep their mode."
+          "auto_turn_on": "If floor heating is off, changing the target temperature in Home Assistant turns it on automatically. This works whether you change the temperature manually or through an automation.\n\nIf this setting is disabled, you need to turn on floor heating separately."
         }
       },
       "confirm": {
@@ -26,10 +26,10 @@
         "data": {
           "secret": "Hommyn share link or token",
           "body_color": "Housing color",
-          "auto_turn_on": "Turn on heating when setting a temperature"
+          "auto_turn_on": "Automatically turn on floor heating when the target temperature changes"
         },
         "data_description": {
-          "auto_turn_on": "If the thermostat is off, a temperature command from a card or automation turns on manual heating and sets the temperature. Active programs keep their mode."
+          "auto_turn_on": "If floor heating is off, changing the target temperature in Home Assistant turns it on automatically. This works whether you change the temperature manually or through an automation.\n\nIf this setting is disabled, you need to turn on floor heating separately."
         }
       },
       "reconfigure": {
@@ -61,10 +61,10 @@
         "description": "The housing color appears on cards that show entity pictures. The shared integration icon stays white.",
         "data": {
           "body_color": "Housing color",
-          "auto_turn_on": "Turn on heating when setting a temperature"
+          "auto_turn_on": "Automatically turn on floor heating when the target temperature changes"
         },
         "data_description": {
-          "auto_turn_on": "If the thermostat is off, a temperature command from a card or automation turns on manual heating and sets the temperature. Active programs keep their mode."
+          "auto_turn_on": "If floor heating is off, changing the target temperature in Home Assistant turns it on automatically. This works whether you change the temperature manually or through an automation.\n\nIf this setting is disabled, you need to turn on floor heating separately."
         }
       }
     }
