@@ -6,9 +6,7 @@
 
 Control Wi-Fi floor thermostats from Home Assistant over your LAN. Each device has its own `climate` entity. Get a share link from Hommyn during setup. Routine operation uses local UDP and requires no cloud connection.
 
-**Compatibility.** Electrolux Thermotronic ETV-16, RusClimate type 67, Syncleo v2. Reading device state and adjusting the setpoint were verified with the pilot on firmware 1.56. The integration requires Home Assistant Core 2026.7.3 or later. Other models are unverified.
-
-> Using the private 0.3.0 pilot? Read [Migration](#migration) before installing.
+**Compatibility.** Electrolux Thermotronic ETV-16, RusClimate type 67, Syncleo v2. Reading device state and adjusting the setpoint were verified on firmware 1.56. The integration requires Home Assistant Core 2026.7.3 or later. Other models are unverified.
 
 ## Install
 
@@ -35,10 +33,6 @@ For a manual installation, back up HA, extract the release source archive and co
 - For missing devices, check power, Wi-Fi and `_syncleo._udp.local.` in the Zeroconf browser. If the address changed and multicast is unavailable, restore discovery or the old DHCP assignment. For a VM, check bridged networking.
 - A nonzero `error_code` blocks writes except turning off. Check the thermostat display. Do not send duplicate commands through another integration.
 - For upgrades, read the [changelog](CHANGELOG.md), back up HA, apply the update via HACS or replace the component directory from the matching release, and restart HA.
-
-## Migration
-
-The private pilot used `electrolux_local`. The new domain is `electrolux_etv16`. **There is no automatic migration.** Do not rename the folder or edit `.storage`. Confirm that the old integration is the ETV-16 pilot. Take a full backup, record entity IDs and device references, and obtain the share links. Disable one pilot entry before adding the same thermostat under the new domain. Compare readings and check dashboards, automations and scenes. History and device references may not carry over. For rollback, disable the new entry and re-enable the pilot. Verify one device before repeating.
 
 ## Development and attribution
 

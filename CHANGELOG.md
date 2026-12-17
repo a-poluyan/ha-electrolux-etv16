@@ -8,7 +8,7 @@
 
 First public release for Electrolux Thermotronic ETV-16 thermostats.
 
-- New domain `electrolux_etv16`. Earlier private installations require a separate migration.
+- Integration domain: `electrolux_etv16`.
 - Local Syncleo v2 control with Zeroconf discovery and a verified last-known IPv4 fallback.
 - Full device ID during setup, per-device housing color and English and Russian translations.
 - Setting a temperature while off now enables manual heat by default, including for automation calls. Each thermostat has its own opt-out. Temperature-only commands leave active programs untouched.
